@@ -1,14 +1,2 @@
-#orb {
-  width: min(78vh, 78vw, 600px);
-  height: min(78vh, 78vw, 600px);
-  cursor: pointer;
-  outline: none;
-  filter: drop-shadow(0 0 38px rgba(40, 180, 255, .28));
-  touch-action: manipulation;
-}
-
-#orb:focus-visible {
-  outline: 2px solid rgba(157, 238, 255, .75);
-  outline-offset: 8px;
-  border-radius: 50%;
-}
+#orb { width: min(90vw, 420px); aspect-ratio: 1; cursor: pointer; border-radius: 50%; }
+#orb:focus-visible { outline: 2px solid #8beaff; }
