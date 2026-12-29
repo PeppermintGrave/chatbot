@@ -1,34 +1,14 @@
-export class SpeechRecognizer {
-  constructor(onResult, onStart, onEnd, onError) {
-    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Recognition) {
-      throw new Error("Speech recognition is not supported. Use Chrome or Edge.");
-    }
+import { LANGUAGE } from "./config.js";
 
-    this.recognition = new Recognition();
-    this.recognition.continuous = false;
-    this.recognition.interimResults = true;
-    this.recognition.lang = "en-US";
-    this.recognition.onresult = (event) => {
-      let finalText = "";
-      let interimText = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        const text = event.results[i][0].transcript;
-        if (event.results[i].isFinal) finalText += text;
-        else interimText += text;
-      }
-      onResult(finalText || interimText, Boolean(finalText));
-    };
-    this.recognition.onstart = onStart;
-    this.recognition.onend = onEnd;
-    this.recognition.onerror = (event) => onError(event.error);
-  }
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+export const supported = Boolean(Recognition);
 
-  start() {
-    this.recognition.start();
-  }
-
-  stop() {
-    this.recognition.stop();
-  }
+export function listen({ onResult, onError, onSilence }) {
+  const recognition = new Recognition();
+  let heard = "";
+  recognition.lang = LANGUAGE;
+  recognition.onresult = e => { heard = e.results[0][0].transcript; };
+  recognition.onerror = e => onError(e.error);
+  recognition.onend = () => (heard ? onResult(heard) : onSilence());
+  recognition.start();
 }
